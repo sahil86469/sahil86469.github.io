@@ -9,36 +9,78 @@
 </head>
 <body><main>
 <header><span class="brand">SAHIL / HOME SIGNALS</span><a href="/">Portfolio ↗</a></header>
-<section class="intro"><div class="eyebrow">Button & Wi-Fi project</div><h1>A little light.<br>A signal from home.</h1><p class="muted">Press the physical D9 button to change your lamp indicator. See its reported state here.</p></section>
+<section class="intro"><div class="eyebrow">Button & Wi-Fi project</div><h1>A little light.<br>A signal from home.</h1><p class="muted">Press the physical D9 button to change your lamp indicator. Or use the controls below to send an ON or OFF command.</p></section>
 <div class="grid">
-<section class="card"><span class="pill" id="connection">Not connected</span><h2>Table lamp</h2><div class="signal" id="signal" aria-hidden="true"></div><div aria-live="polite"><div class="state" id="state">Sign in to view</div><p class="muted" id="received">No state received in this session.</p></div><small>This represents your button and LED test, not a measurement of an appliance.</small></section>
-<section class="card"><div id="loginPanel"><h2>Your dashboard</h2><p class="muted">Sign in with the website viewer account you created in Firebase.</p><form id="login"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><button id="submit" disabled>Loading sign-in…</button></form></div><div id="account" hidden><div class="eyebrow">Viewer access</div><h2>You’re signed in</h2><p class="muted">Press and release the physical button, then wait for the indicator to update.</p><p>This page follows the saved state automatically.</p><button id="logout">Sign out</button></div><p id="message" role="status"></p></section>
+<section class="card"><span class="pill" id="connection">Not connected</span><h2>Table lamp</h2><small>Shared ON / OFF command</small><div class="signal" id="signal" aria-hidden="true"></div><div aria-live="polite"><div class="state" id="state">Sign in to view</div><p class="muted" id="received">No state received in this session.</p></div><small>This represents your button and LED test, not a measurement of an appliance.</small></section>
+<section class="card"><div id="loginPanel"><h2>Your dashboard</h2><p class="muted">Sign in with the website account you created in Firebase.</p><form id="login"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><button id="submit" disabled>Loading sign-in…</button></form></div><div id="account" hidden><div class="eyebrow">Lamp controls</div><h2>You’re signed in</h2><p class="muted">Press and release the physical button, then wait for the indicator to update.</p><p>Choose a command. Your board checks for changes while connected to Wi-Fi.</p><div><button id="turnOn" disabled>Turn ON</button> <button id="turnOff" disabled>Turn OFF</button></div><p id="command" role="status"></p><button id="logout">Sign out</button></div><p id="message" role="status"></p></section>
 </div>
-<footer>Read-only dashboard · A database connection does not mean the board is online. The last saved state can remain visible after the board disconnects.</footer>
+<footer>Shared command state · The indicator is not confirmation from the board. Check its LED. A saved command will also be read when the board reconnects.</footer>
 <noscript>Enable JavaScript to sign in and view the lamp state.</noscript>
 </main>
 <script type="module">
 const $=id=>document.getElementById(id);
+let subscriptions=[],connected=false,readable=false,writing=false,session=0;
+function controls(){
+ const disabled=!connected||!readable||writing;
+ $('turnOn').disabled=disabled;$('turnOff').disabled=disabled;
+ $('logout').disabled=writing;
+}
 function displayState(value){$('signal').dataset.state=value===true?'on':value===false?'off':'unknown';$('state').textContent=value===true?'ON':value===false?'OFF':'No saved state';}
-let subscriptions=[];
-function clearSession(){subscriptions.forEach(stop=>stop());subscriptions=[];$('signal').dataset.state='unknown';$('state').textContent='Sign in to view';$('received').textContent='No state received in this session.';$('connection').textContent='Not connected';}
+function clearSession(){
+ session++;subscriptions.forEach(stop=>stop());subscriptions=[];
+ connected=false;readable=false;writing=false;controls();
+ $('signal').dataset.state='unknown';$('state').textContent='Sign in to view';
+ $('received').textContent='No state received in this session.';
+ $('connection').textContent='Not connected';$('command').textContent='';
+}
 try {
  const base='https://www.gstatic.com/firebasejs/13.2.0/';
  const [appSDK,authSDK,dbSDK]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-database.js')]);
  const app=appSDK.initializeApp({apiKey:'AIzaSyDpHauz6aWbfRK0NYhhTcbjThVXYe0juq0',authDomain:'wififreenova.firebaseapp.com',databaseURL:'https://wififreenova-default-rtdb.firebaseio.com',projectId:'wififreenova',storageBucket:'wififreenova.firebasestorage.app',messagingSenderId:'672739582011',appId:'1:672739582011:web:d52ab4417c2da76284fc1e'});
  const auth=authSDK.getAuth(app),db=dbSDK.getDatabase(app);
+ const lampRef=dbSDK.ref(db,'devices/tableLamp/on');
  await authSDK.setPersistence(auth,authSDK.browserSessionPersistence);
  $('submit').disabled=false;$('submit').textContent='Sign in';
  authSDK.onAuthStateChanged(auth,user=>{
   clearSession();$('loginPanel').hidden=!!user;$('account').hidden=!user;$('message').textContent='';
   if(!user)return;
   $('state').textContent='Loading…';
-  subscriptions.push(dbSDK.onValue(dbSDK.ref(db,'.info/connected'),snap=>{$('connection').textContent=snap.val()===true?'Database connected':'Database disconnected · state may be old';}));
-  subscriptions.push(dbSDK.onValue(dbSDK.ref(db,'devices/tableLamp/on'),snap=>{displayState(snap.val());$('received').textContent='Received in this browser: '+new Date().toLocaleTimeString();$('message').textContent=typeof snap.val()==='boolean'?'':'No true/false lamp value has been saved yet.';},()=>{displayState(null);$('state').textContent='Access unavailable';$('received').textContent='Unable to read the saved state.';$('message').textContent='Check that this viewer account has read access to devices/tableLamp/on in your Firebase rules.';}));
+  subscriptions.push(dbSDK.onValue(dbSDK.ref(db,'.info/connected'),snap=>{
+   connected=snap.val()===true;controls();
+   $('connection').textContent=connected?'Database connected':'Database disconnected · state may be old';
+   if(writing&&!connected)$('command').textContent='Connection lost. Command is pending and may be saved when reconnected.';
+  }));
+  subscriptions.push(dbSDK.onValue(lampRef,snap=>{
+   readable=typeof snap.val()==='boolean';displayState(snap.val());controls();
+   $('received').textContent='Received in this browser: '+new Date().toLocaleTimeString();
+   $('message').textContent=readable?'':'No true/false lamp value has been saved yet.';
+  },()=>{
+   readable=false;controls();displayState(null);$('state').textContent='Access unavailable';
+   $('received').textContent='Unable to read the saved state.';
+   $('message').textContent='Check that this account has read access to devices/tableLamp/on in your Firebase rules.';
+  }));
  });
- $('login').addEventListener('submit',async event=>{event.preventDefault();$('submit').disabled=true;$('message').textContent='Signing in…';try{await authSDK.signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);$('password').value='';}catch(error){$('message').textContent=error.code==='auth/network-request-failed'?'Connection failed. Check your internet and try again.':error.code==='auth/too-many-requests'?'Too many attempts. Wait a few minutes and try again.':'Sign-in failed. Check your Firebase viewer email and password.';}finally{$('submit').disabled=false;}});
+ async function command(value){
+  if(!auth.currentUser||!connected||!readable||writing)return;
+  const current=session;writing=true;controls();
+  $('command').textContent='Saving command…';
+  try{
+   await dbSDK.set(lampRef,value);
+   if(current===session)$('command').textContent=(value?'ON':'OFF')+' saved to Firebase. Check the board LED for confirmation.';
+  }catch(error){
+   if(current===session)$('command').textContent=error.code==='PERMISSION_DENIED'?'Write denied. Publish the updated Firebase rules for your website account.':'Command could not be saved. Check the connection and try again.';
+  }finally{if(current===session){writing=false;controls();}}
+ }
+ $('turnOn').addEventListener('click',()=>command(true));
+ $('turnOff').addEventListener('click',()=>command(false));
+ $('login').addEventListener('submit',async event=>{
+  event.preventDefault();$('submit').disabled=true;$('message').textContent='Signing in…';
+  try{await authSDK.signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);$('password').value='';}
+  catch(error){$('message').textContent=error.code==='auth/network-request-failed'?'Connection failed. Check your internet and try again.':error.code==='auth/too-many-requests'?'Too many attempts. Wait a few minutes and try again.':'Sign-in failed. Check your Firebase email and password.';}
+  finally{$('submit').disabled=false;}
+ });
  $('logout').addEventListener('click',async()=>{try{await authSDK.signOut(auth);}catch{$('message').textContent='Sign-out failed. Please try again.'}});
- window.addEventListener('offline',()=>{$('connection').textContent='Browser offline · state may be old';});
+ window.addEventListener('offline',()=>{connected=false;controls();$('connection').textContent='Browser offline · state may be old';});
 }catch(error){$('submit').textContent='Sign-in unavailable';$('message').textContent='Could not load Firebase. Check your connection and reload this page.';}
 </script>
 </body></html>
