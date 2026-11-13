@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>Home signals · Sahil</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1319;color:#eef5f7;font:16px/1.6 system-ui,sans-serif}main{max-width:960px;margin:auto;padding:48px 24px}header{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-bottom:64px}a{color:#9de4d1}small,.muted{color:#a5b8c2}.brand{font-weight:750;letter-spacing:.12em;font-size:13px}.eyebrow{color:#9de4d1;text-transform:uppercase;letter-spacing:.18em;font-size:12px}h1{font-size:clamp(36px,7vw,64px);line-height:1.1;letter-spacing:-.04em;margin:16px 0}h2{margin:0;font-size:24px}p{margin:12px 0}.intro{max-width:570px;margin-bottom:32px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.card{padding:30px;border:1px solid #2c414b;border-radius:22px;background:#111f28}label{display:block;font-size:14px;margin:16px 0 6px}input{width:100%;padding:13px;border:1px solid #536773;background:#0b1319;border-radius:9px;color:inherit;font:inherit}button{padding:13px 20px;border:0;border-radius:9px;font:600 15px system-ui;background:#a8ebd8;color:#09251e;cursor:pointer;margin-top:20px}button:disabled{opacity:.5;cursor:wait}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f3cd83;outline-offset:4px}.signal{height:100px;width:100px;border-radius:50%;background:#25343e;border:2px solid #60717b;margin:32px 0 22px;transition:background .2s,box-shadow .2s}.signal[data-state=on]{background:#ff5465;border-color:#ff9ca6;box-shadow:0 0 50px #ff546542}.signal[data-state=off]{background:#26353d;border-color:#81939d}.state{font-size:36px;font-weight:750;letter-spacing:-.03em}.pill{display:inline-block;font-size:12px;border:1px solid #425963;padding:5px 10px;border-radius:30px;margin-bottom:20px}#message{color:#f6dca5;min-height:26px;font-size:14px}footer{border-top:1px solid #2c414b;margin-top:32px;padding-top:22px;font-size:13px;color:#a5b8c2}[hidden]{display:none!important}@media(max-width:650px){main{padding:28px 18px}header{margin-bottom:40px}.grid{grid-template-columns:1fr}.card{padding:24px}}
+</style>
+</head>
+<body><main>
+<header><span class="brand">SAHIL / HOME SIGNALS</span><a href="/">Portfolio ↗</a></header>
+<section class="intro"><div class="eyebrow">Button & Wi-Fi project</div><h1>A little light.<br>A signal from home.</h1><p class="muted">Press the physical D9 button to change your lamp indicator. See its reported state here.</p></section>
+<div class="grid">
+<section class="card"><span class="pill" id="connection">Not connected</span><h2>Table lamp</h2><div class="signal" id="signal" aria-hidden="true"></div><div aria-live="polite"><div class="state" id="state">Sign in to view</div><p class="muted" id="received">No state received in this session.</p></div><small>This represents your button and LED test, not a measurement of an appliance.</small></section>
+<section class="card"><div id="loginPanel"><h2>Your dashboard</h2><p class="muted">Sign in with the website viewer account you created in Firebase.</p><form id="login"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><button id="submit" disabled>Loading sign-in…</button></form></div><div id="account" hidden><div class="eyebrow">Viewer access</div><h2>You’re signed in</h2><p class="muted">Press and release the physical button, then wait for the indicator to update.</p><p>This page follows the saved state automatically.</p><button id="logout">Sign out</button></div><p id="message" role="status"></p></section>
+</div>
+<footer>Read-only dashboard · A database connection does not mean the board is online. The last saved state can remain visible after the board disconnects.</footer>
+<noscript>Enable JavaScript to sign in and view the lamp state.</noscript>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id);
+function displayState(value){$('signal').dataset.state=value===true?'on':value===false?'off':'unknown';$('state').textContent=value===true?'ON':value===false?'OFF':'No saved state';}
+let subscriptions=[];
+function clearSession(){subscriptions.forEach(stop=>stop());subscriptions=[];$('signal').dataset.state='unknown';$('state').textContent='Sign in to view';$('received').textContent='No state received in this session.';$('connection').textContent='Not connected';}
+try {
+ const base='https://www.gstatic.com/firebasejs/13.2.0/';
+ const [appSDK,authSDK,dbSDK]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-database.js')]);
+ const app=appSDK.initializeApp({apiKey:'AIzaSyDpHauz6aWbfRK0NYhhTcbjThVXYe0juq0',authDomain:'wififreenova.firebaseapp.com',databaseURL:'https://wififreenova-default-rtdb.firebaseio.com',projectId:'wififreenova',storageBucket:'wififreenova.firebasestorage.app',messagingSenderId:'672739582011',appId:'1:672739582011:web:d52ab4417c2da76284fc1e'});
+ const auth=authSDK.getAuth(app),db=dbSDK.getDatabase(app);
+ await authSDK.setPersistence(auth,authSDK.browserSessionPersistence);
+ $('submit').disabled=false;$('submit').textContent='Sign in';
+ authSDK.onAuthStateChanged(auth,user=>{
+  clearSession();$('loginPanel').hidden=!!user;$('account').hidden=!user;$('message').textContent='';
+  if(!user)return;
+  $('state').textContent='Loading…';
+  subscriptions.push(dbSDK.onValue(dbSDK.ref(db,'.info/connected'),snap=>{$('connection').textContent=snap.val()===true?'Database connected':'Database disconnected · state may be old';}));
+  subscriptions.push(dbSDK.onValue(dbSDK.ref(db,'devices/tableLamp/on'),snap=>{displayState(snap.val());$('received').textContent='Received in this browser: '+new Date().toLocaleTimeString();$('message').textContent=typeof snap.val()==='boolean'?'':'No true/false lamp value has been saved yet.';},()=>{displayState(null);$('state').textContent='Access unavailable';$('received').textContent='Unable to read the saved state.';$('message').textContent='Check that this viewer account has read access to devices/tableLamp/on in your Firebase rules.';}));
+ });
+ $('login').addEventListener('submit',async event=>{event.preventDefault();$('submit').disabled=true;$('message').textContent='Signing in…';try{await authSDK.signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);$('password').value='';}catch(error){$('message').textContent=error.code==='auth/network-request-failed'?'Connection failed. Check your internet and try again.':error.code==='auth/too-many-requests'?'Too many attempts. Wait a few minutes and try again.':'Sign-in failed. Check your Firebase viewer email and password.';}finally{$('submit').disabled=false;}});
+ $('logout').addEventListener('click',async()=>{try{await authSDK.signOut(auth);}catch{$('message').textContent='Sign-out failed. Please try again.'}});
+ window.addEventListener('offline',()=>{$('connection').textContent='Browser offline · state may be old';});
+}catch(error){$('submit').textContent='Sign-in unavailable';$('message').textContent='Could not load Firebase. Check your connection and reload this page.';}
+</script>
+</body></html>
