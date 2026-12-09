@@ -15,3 +15,18 @@ nav a:hover:after,nav a.current:after{transform:scaleX(1)}
 .contact-links a{transition:padding .4s var(--ease),color .3s}.contact-links a:hover{padding-inline:12px}
 dialog[open]{animation:none}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}.expansion-inner{transform:none}.button:hover{transform:none}}
+
+/* Curated project photography: full subjects, consistent gallery framing. */
+.project .project-image{background:radial-gradient(ellipse at center,#293329,#101610);aspect-ratio:16/10;isolation:isolate}
+.project .project-image .image-open{display:flex;align-items:center;justify-content:center;padding:22px}
+.project .project-image img{display:block;width:100%;height:100%;max-height:100%;min-height:0;object-fit:contain;background:transparent;filter:drop-shadow(0 12px 18px #0003);border-radius:4px}
+.project.featured .project-image{aspect-ratio:auto;min-height:440px}
+.project.featured .project-image img{min-height:0;max-height:540px;object-fit:contain;object-position:center}
+.project .project-image:after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 45px #0002}
+#dossier-5 .project-image .image-open{padding:16px 50px}
+#dossier-5 .project-image img{object-fit:contain}
+.bio .portrait{width:min(100%,320px)!important;margin:0 0 28px;border-radius:14px;float:none}
+.bio .portrait img{width:100%;height:auto!important;aspect-ratio:4/5;object-fit:cover;object-position:50% 25%}
+.bio .portrait-caption{padding:36px 18px 18px}
+.project-image .image-index{z-index:2}
+@media(max-width:760px){.project.featured .project-image{aspect-ratio:4/3;min-height:0}.project.featured .project-image img{height:100%;min-height:0}.project .project-image img{height:100%}.bio .portrait{width:240px!important}.project .project-image .image-open{padding:14px}}
