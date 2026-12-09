@@ -30,3 +30,15 @@ dialog[open]{animation:none}
 .bio .portrait-caption{padding:36px 18px 18px}
 .project-image .image-index{z-index:2}
 @media(max-width:760px){.project.featured .project-image{aspect-ratio:4/3;min-height:0}.project.featured .project-image img{height:100%;min-height:0}.project .project-image img{height:100%}.bio .portrait{width:240px!important}.project .project-image .image-open{padding:14px}}
+
+/* Subject-focused previews; enlarged viewer retains the complete source. */
+#dossier-0.project.featured .project-image{height:440px;min-height:0;align-self:start}
+#dossier-0.project.featured .image-open{height:440px;padding:24px}
+#dossier-0.project.featured .project-image img{width:auto;max-width:100%;height:392px;max-height:392px;min-height:0;object-fit:contain}
+#dossier-3 .project-image .image-open,
+#dossier-4 .project-image .image-open,
+#dossier-6 .project-image .image-open{position:absolute;inset:0;padding:0;overflow:hidden}
+#dossier-3 .project-image img{width:100%;height:100%;object-fit:cover;object-position:40% 32%;transform:scale(1.65);transform-origin:40% 32%}
+#dossier-4 .project-image img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;transform:scale(1.35);transform-origin:50% 50%}
+#dossier-6 .project-image img{width:100%;height:100%;object-fit:cover;object-position:60% 58%;transform:scale(1.85);transform-origin:60% 58%}
+@media(max-width:760px){#dossier-0.project.featured .project-image,#dossier-0.project.featured .image-open{height:340px;aspect-ratio:auto}#dossier-0.project.featured .project-image img{height:292px;max-height:292px}}
