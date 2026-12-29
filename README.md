@@ -1,35 +1,58 @@
 # Sahil Ahamed Shaik — Robotics Portfolio
 
-A standalone static portfolio for GitHub Pages. No build step or package installation is needed.
+[View the portfolio](https://sahil86469.github.io/)
 
-## Update your existing GitHub Pages site
+A static GitHub Pages portfolio presenting robotics, mechatronics, embedded-systems and learning projects, with photographs, demonstrations and supporting documentation.
 
-1. Extract this ZIP on your computer.
-2. Open your existing `sahil86469.github.io` repository on GitHub.
-3. Upload the contents of this folder into the repository root: `index.html`, `styles.css`, `app.js`, `project-evidence.js`, `assets/`, `documents/`, and `.nojekyll`.
-4. Commit the changes. Your existing GitHub Pages setup can then serve the updated files.
+## Repository guide
 
-Keep `index.html` at the repository root, rather than inside an extra enclosing folder. Upload the extracted files, not the ZIP itself.
+| Location | Purpose |
+|---|---|
+| [index.html](index.html) | Main portfolio page |
+| [app.js](app.js) | Project content and main interface behaviour |
+| [project-evidence.js](project-evidence.js) | Additional supporting project records |
+| [assets](assets/) | Images, videos and other site assets |
+| [documents](documents/) / [docs](docs/) | Supporting portfolio documents |
+| [firmware](firmware/) | Uploaded embedded project code |
+| [projects](projects/) | Detailed project documentation |
 
-If Pages is not already configured, choose the `main` branch and `/ (root)` folder in the repository's Pages settings.
+## Calibration project READMEs
+
+- [Two-axis gimbal for three-axis accelerometer testing](projects/accelerometer-calibration-gimbal/): hardware, architecture, six-pose sensor observations and mechanical development.
+- [PFT calibration rig](projects/pft-calibration/): actuator/load-cell integration, measured drift and contact-head concept.
+
+These are ongoing prototypes. Their documentation separates completed observations from targets and unvalidated design proposals.
+
+## Project repositories
+
+- [Pathplanning-3d-pointcloud](https://github.com/sahil86469/Pathplanning-3d-pointcloud)
+- [Support_files](https://github.com/sahil86469/Support_files)
+- [AI-knee](https://github.com/sahil86469/AI-knee)
+- [Sanitization_robot](https://github.com/sahil86469/Sanitization_robot)
+- [knee_rehablitation](https://github.com/sahil86469/knee_rehablitation)
+- [borewell_robot](https://github.com/sahil86469/borewell_robot)
+- [Swarm_robotics](https://github.com/sahil86469/Swarm_robotics)
+- [moveit](https://github.com/sahil86469/moveit)
+- [VR](https://github.com/sahil86469/VR)
+- [solidworks](https://github.com/sahil86469/solidworks)
+- [MOMA_project](https://github.com/sahil86469/MOMA_project)
+
+Individual READMEs explain whether a repository contains runnable source, notebook experiments, CAD, supporting reports or a demonstration only. Source code in a separate repository is not automatically included in this site.
 
 ## Local preview
 
-Run `python -m http.server 8000` in this directory and open `http://localhost:8000`.
+From a local copy of this repository:
 
-## Included
+```bash
+python -m http.server 8000
+```
 
-- Nine filterable project case studies with keyboard-accessible tabs
-- Selectable system architecture layers and direct project links
-- CAD and prototype image galleries
-- Two MP4 demonstration recordings
-- Professional CV and supporting project portfolio PDF
+Open `http://localhost:8000`. Keep the directory structure intact so relative asset links work. A static server previews the website; it does not run robot firmware or ROS software.
 
-The Sites sign-in gate is not part of this static export. A GitHub Pages deployment uses GitHub's access settings. Publishing these files to your existing Pages repository updates that public website.
+## Updating content
 
-## Calibration project documentation
+Edit project descriptions in the source file that defines the relevant view, place assets in their existing directories and check relative links before committing. GitHub Pages serves the repository according to its configured Pages settings.
 
-- [Two-axis gimbal for three-axis accelerometer testing](projects/accelerometer-calibration-gimbal/) — prototype architecture, initial orientation results and mechanical development.
-- [PFT calibration rig](projects/pft-calibration/) — actuator/reference-sensor integration, measurement status and captive contact-head concept.
+Retain original project credits and third-party attribution. Do not convert design targets into measured results without supporting tests.
 
-These folders document ongoing engineering projects; targets and concept geometry are distinguished from validated performance.
+[Previous deployment notes](README.previous.md) are preserved for reference.
