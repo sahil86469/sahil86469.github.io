@@ -26,3 +26,10 @@ Run `python -m http.server 8000` in this directory and open `http://localhost:80
 - Professional CV and supporting project portfolio PDF
 
 The Sites sign-in gate is not part of this static export. A GitHub Pages deployment uses GitHub's access settings. Publishing these files to your existing Pages repository updates that public website.
+
+## Calibration project documentation
+
+- [Two-axis gimbal for three-axis accelerometer testing](projects/accelerometer-calibration-gimbal/) — prototype architecture, initial orientation results and mechanical development.
+- [PFT calibration rig](projects/pft-calibration/) — actuator/reference-sensor integration, measurement status and captive contact-head concept.
+
+These folders document ongoing engineering projects; targets and concept geometry are distinguished from validated performance.

@@ -1,0 +1,7 @@
+stage,outer_deg,inner_deg,reported_tilt_error_deg,accel_magnitude_g,condition
+cable_at_top,89.21,,0.89,0.993,hand_held_unlevelled
+decal_up,0.46,0.09,0.47,0.991,hand_held_unlevelled
+cable_at_bottom,-89.46,,0.54,0.988,hand_held_unlevelled
+display_left,0.93,96.13,6.20,0.996,hand_held_unlevelled
+decal_down,179.32,4.04,4.10,1.002,hand_held_unlevelled
+display_right,0.23,-88.44,1.58,0.997,hand_held_unlevelled
